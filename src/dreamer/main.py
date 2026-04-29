@@ -57,7 +57,7 @@ async def run_dream_sweep(config: DreamerConfig) -> dict:
     from .collectors import ClaudeCollector, DevinCollector, OpenClawCollector
     from .llm.client import LLMClient
     from .state import RunRecord, StateManager
-    from .writers import DreamDiaryWriter, MemoryWriter, SkillWriter
+    from .writers import DreamDiaryWriter, MemoryWriter, ReportWriter, SkillWriter
 
     start_time = time.monotonic()
     now = datetime.now(timezone.utc)
@@ -196,14 +196,27 @@ async def run_dream_sweep(config: DreamerConfig) -> dict:
         record.duration_seconds,
     )
 
-    return {
+    summary = {
         "sessions": record.sessions_processed,
         "facts": record.facts_found,
         "skills": record.skills_created,
         "files": files_written,
         "errors": errors,
         "duration": record.duration_seconds,
+        "report": result.report if not result.is_empty() else "",
     }
+
+    # --- Execution report ---
+    try:
+        rw = ReportWriter(config.outputs.reports_dir)
+        report_files = await rw.write(summary)
+        files_written.extend(report_files)
+    except Exception as exc:
+        err = f"ReportWriter failed: {exc}"
+        log.error(err)
+        errors.append(err)
+
+    return summary
 
 
 def _resolve_api_key(config: DreamerConfig) -> str | None:

@@ -79,6 +79,7 @@ class OutputsConfig(BaseModel):
     openclaw_dreams: str = "~/.openclaw/workspace/DREAMS.md"
     devin_skills: str = "~/.config/devin/skills"
     claude_memory: str = "~/.claude/memory"
+    reports_dir: str = "~/.openclaw/dreamer"
 
 
 class ProcessingConfig(BaseModel):
@@ -115,6 +116,7 @@ _PATH_FIELDS_BY_MODEL: dict[type[BaseModel], list[str]] = {
         "openclaw_dreams",
         "devin_skills",
         "claude_memory",
+        "reports_dir",
     ],
 }
 
