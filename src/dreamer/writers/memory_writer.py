@@ -9,9 +9,9 @@ confidence scores.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
 from pathlib import Path
 
+from ..localtime import now as local_now
 from .base import Writer
 
 log = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ class MemoryWriter(Writer):
         list[str]
             Paths of files that were written or appended to.
         """
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = local_now().strftime("%Y-%m-%d")
         target = self.dreams_dir / f"{today}.md"
 
         section = self._render_section(data, today)
@@ -78,7 +78,8 @@ class MemoryWriter(Writer):
     @staticmethod
     def _render_section(data: dict, date_label: str) -> str:
         """Build the markdown text for one consolidation pass."""
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        ts = local_now()
+        now = ts.strftime(f"%Y-%m-%d %H:%M {ts.strftime('%Z') or 'local'}")
         parts: list[str] = [f"\n## Session — {now}\n"]
 
         any_entries = False
