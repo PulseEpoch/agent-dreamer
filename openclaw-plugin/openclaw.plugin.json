@@ -1,0 +1,36 @@
+{
+  "id": "dreamer",
+  "name": "Dreamer Self-Evolution",
+  "description": "Background session analysis and knowledge consolidation.  Manages a standalone Python daemon that reads OpenClaw / Claude Code / Devin sessions, distills knowledge via LLM, and writes memory, skills, and dream diary files.  Full lifecycle control: install, start, stop, schedule, config.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": true
+      },
+      "dreamerPath": {
+        "type": "string",
+        "default": "/Volumes/data/project/dreamer"
+      },
+      "configPath": {
+        "type": "string"
+      }
+    }
+  },
+  "uiHints": {
+    "enabled": {
+      "label": "Enable Dreamer",
+      "help": "Enable the Dreamer self-evolution tools."
+    },
+    "dreamerPath": {
+      "label": "Dreamer Project Path",
+      "help": "Absolute path to the dreamer Python project (contains pyproject.toml)."
+    },
+    "configPath": {
+      "label": "Config Path",
+      "help": "Optional path to a dreamer config.yaml.  Leave empty to use default search paths."
+    }
+  }
+}
