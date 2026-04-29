@@ -145,7 +145,8 @@ async def analyze_sessions(
     if not result.is_empty():
         try:
             analysis_json = json.dumps(result.to_dict(), ensure_ascii=False, indent=2)
-            date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            from .localtime import now as local_now
+            date_str = local_now().strftime("%Y-%m-%d")
             system, user = Prompts.generate_dream_report(analysis_json, date_str)
             resp = await llm.complete(system, user, max_tokens=2048, temperature=0.5)
             result.report = resp.content
