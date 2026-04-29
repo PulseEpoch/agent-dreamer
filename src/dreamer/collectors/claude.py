@@ -314,7 +314,10 @@ class ClaudeCollector(SessionCollector):
                 else since.replace(tzinfo=timezone.utc)
             )
 
-        for jsonl_path in sorted(self.projects_dir.rglob("*.jsonl")):
+        # Only match .jsonl files directly under <project-slug>/ directories
+        # (depth=2).  This excludes subagent transcripts that live in deeper
+        # paths like <project-slug>/<session-id>/subagents/*.jsonl.
+        for jsonl_path in sorted(self.projects_dir.glob("*/*.jsonl")):
             # Filter by modification time.
             if since_aware is not None:
                 mtime = datetime.fromtimestamp(
