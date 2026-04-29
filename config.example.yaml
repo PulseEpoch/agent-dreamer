@@ -1,0 +1,43 @@
+# Dreamer Self-Evolution Daemon Configuration
+# Copy to config.yaml and edit to your needs.
+
+schedule:
+  # Cron expression for the dream sweep schedule
+  cron: "0 3 * * *"        # Daily at 3 AM
+  timezone: "Asia/Shanghai"
+
+sources:
+  openclaw:
+    enabled: true
+    sessions_dir: "~/.openclaw/agents"
+    workspace_dir: "~/.openclaw/workspace"
+  claude:
+    enabled: true
+    projects_dir: "~/.claude/projects"
+    history_file: "~/.claude/history.jsonl"
+  devin:
+    enabled: true
+    sessions_db: "~/.local/share/devin/cli/sessions.db"
+
+llm:
+  # "openclaw" = auto-read provider/model/API keys from ~/.openclaw/openclaw.json
+  config_from: "openclaw"
+  # Override to use a specific provider/model instead:
+  # provider: "deepseek"
+  # model: "deepseek-v4-pro"
+  # api_key_env: "DEEPSEEK_API_KEY"
+
+outputs:
+  openclaw_memory: "~/.openclaw/workspace/memory"
+  openclaw_skills: "~/.openclaw/workspace/skills"
+  openclaw_dreams: "~/.openclaw/workspace/DREAMS.md"
+  devin_skills: "~/.config/devin/skills"
+  claude_memory: "~/.claude/memory"
+
+processing:
+  max_session_age_days: 7       # Only process sessions from the last N days
+  max_tokens_per_session: 8000  # Max chars per session sent to LLM
+  batch_size: 10                # Sessions per LLM categorization call
+
+state_file: "~/.openclaw/dreamer-state.json"
+log_file: "~/.openclaw/dreamer.log"
