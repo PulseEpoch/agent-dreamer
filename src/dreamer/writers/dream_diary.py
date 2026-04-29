@@ -8,9 +8,9 @@ is **never** overwritten.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
 from pathlib import Path
 
+from ..localtime import now as local_now
 from .base import Writer
 
 log = logging.getLogger(__name__)
@@ -66,5 +66,5 @@ class DreamDiaryWriter(Writer):
     @staticmethod
     def _render_entry(report: str) -> str:
         """Format a single dream report entry with separator and timestamp."""
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+        now = local_now().strftime("%Y-%m-%d %H:%M")
         return f"\n---\n\n## Dream — {now}\n\n{report}\n"
