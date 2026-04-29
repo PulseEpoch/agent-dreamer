@@ -22,6 +22,12 @@ logger = logging.getLogger(__name__)
 
 _TOOL_RESULT_MAX_LEN = 500
 
+# Claude JSONL entry types that are metadata, not conversation messages.
+_SKIP_ENTRY_TYPES = frozenset({
+    "mode", "file-history-snapshot", "attribution-snapshot",
+    "last-prompt", "summary", "config",
+})
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -179,9 +185,9 @@ def _parse_session_file(
         if not isinstance(msg, dict):
             continue
 
-        # Skip non-message entries.
+        # Skip non-message entries (metadata like mode, snapshots, etc.).
         entry_type = entry.get("type") if isinstance(entry, dict) else None
-        if entry_type is not None and entry_type != "message":
+        if entry_type in _SKIP_ENTRY_TYPES:
             continue
 
         raw_role = msg.get("role", "")
