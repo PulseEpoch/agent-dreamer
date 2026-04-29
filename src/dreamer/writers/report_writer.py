@@ -7,9 +7,10 @@ summary of the run and a table listing every file that was written.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
+from ..localtime import now as local_now
 from .base import Writer
 
 log = logging.getLogger(__name__)
@@ -46,7 +47,7 @@ class ReportWriter(Writer):
         list[str]
             Single-element list with the path to the report file.
         """
-        now = datetime.now(timezone.utc)
+        now = local_now()
         filename = now.strftime("%Y-%m-%d-%H%M%S") + ".md"
         target = self.output_dir / filename
 
@@ -68,7 +69,8 @@ class ReportWriter(Writer):
         duration: float = data.get("duration", 0.0)
         report: str = data.get("report", "")
 
-        stamp = ts.strftime("%Y-%m-%d %H:%M:%S UTC")
+        tz_label = ts.strftime("%Z") or "local"
+        stamp = ts.strftime(f"%Y-%m-%d %H:%M:%S {tz_label}")
         lines: list[str] = [
             f"# Dreamer Run — {stamp}\n",
             "## Summary\n",
