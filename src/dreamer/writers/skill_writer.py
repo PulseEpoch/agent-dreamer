@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 
+from ..localtime import now as local_now
 from .base import Writer
 
 log = logging.getLogger(__name__)
@@ -142,7 +142,7 @@ class SkillWriter(Writer):
         name: str, description: str, steps: list[str], source: str
     ) -> str:
         """Render an OpenClaw-format SKILL.md (plain markdown)."""
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        now = local_now().strftime("%Y-%m-%d %H:%M")
         lines: list[str] = [
             f"# {name}\n",
             f"{description}\n" if description else "",
@@ -160,7 +160,7 @@ class SkillWriter(Writer):
         name: str, description: str, steps: list[str], source: str
     ) -> str:
         """Render a Devin-format SKILL.md (YAML frontmatter + markdown)."""
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        now = local_now().strftime("%Y-%m-%d %H:%M")
         # YAML frontmatter — kept deliberately simple to avoid extra deps.
         fm_lines: list[str] = [
             "---",
@@ -187,7 +187,7 @@ class SkillWriter(Writer):
     @staticmethod
     def _render_addendum(new_steps: list[str], source: str) -> str:
         """Render an addendum section for appending to an existing skill."""
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        now = local_now().strftime("%Y-%m-%d %H:%M")
         lines: list[str] = [
             f"\n\n## Additional Steps ({now})\n",
             f"**Source:** {source}\n",
