@@ -53,12 +53,14 @@ async def run_dream_sweep(config: DreamerConfig) -> dict:
 
     Returns a summary dict suitable for logging / state recording.
     """
+    from . import localtime
     from .analyzer import analyze_sessions
     from .collectors import ClaudeCollector, DevinCollector, OpenClawCollector
     from .llm.client import LLMClient
     from .state import RunRecord, StateManager
     from .writers import DreamDiaryWriter, MemoryWriter, ReportWriter, SkillWriter
 
+    localtime.configure(config.schedule.timezone)
     start_time = time.monotonic()
     now = datetime.now(timezone.utc)
     since = now - timedelta(days=config.processing.max_session_age_days)
