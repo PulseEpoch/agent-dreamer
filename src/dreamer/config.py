@@ -79,7 +79,7 @@ class OutputsConfig(BaseModel):
     openclaw_dreams: str = "~/.openclaw/workspace/DREAMS.md"
     devin_skills: str = "~/.config/devin/skills"
     claude_memory: str = "~/.claude/memory"
-    reports_dir: str = "~/.openclaw/dreamer"
+    reports_dir: str = "~/.openclaw/dreamer/reports"
 
 
 class ProcessingConfig(BaseModel):
@@ -98,8 +98,8 @@ class DreamerConfig(BaseModel):
     llm: LLMConfig = Field(default_factory=LLMConfig)
     outputs: OutputsConfig = Field(default_factory=OutputsConfig)
     processing: ProcessingConfig = Field(default_factory=ProcessingConfig)
-    state_file: str = "~/.openclaw/dreamer-state.json"
-    log_file: str = "~/.openclaw/dreamer.log"
+    state_file: str = "~/.openclaw/dreamer/state.json"
+    log_file: str = "~/.openclaw/dreamer/dreamer.log"
 
 
 # ---------------------------------------------------------------------------

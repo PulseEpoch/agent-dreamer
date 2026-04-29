@@ -302,10 +302,10 @@ def _generate_plist(project_dir: Path, config_path: str | None = None) -> str:
     </dict>
 
     <key>StandardOutPath</key>
-    <string>{home}/.openclaw/dreamer-stdout.log</string>
+    <string>{home}/.openclaw/dreamer/stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>{home}/.openclaw/dreamer-stderr.log</string>
+    <string>{home}/.openclaw/dreamer/stderr.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>
