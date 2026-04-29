@@ -46,20 +46,15 @@ def _epoch_ms_to_dt(ms: int | float | None) -> datetime | None:
         return None
 
 
-def _slug_to_project(slug: str) -> str:
-    """Convert a Claude project directory slug back to a readable path.
+def _project_to_slug(project_path: str) -> str:
+    """Encode a project path the same way Claude Code does.
 
-    Claude encodes project paths as directory slugs by replacing the leading
-    ``/`` with ``-`` and all subsequent ``/`` with ``-``.  We reverse the
-    leading dash then convert the remaining dashes to ``/``.
+    Claude replaces ``/`` and ``.`` with ``-``::
 
-    Example::
-
-        -Users-jerry-code-myproject  →  /Users/jerry/code/myproject
+        /Volumes/data/project/foo  →  -Volumes-data-project-foo
+        /Users/jerry/.openclaw     →  -Users-jerry--openclaw
     """
-    if slug.startswith("-"):
-        slug = "/" + slug[1:]
-    return slug.replace("-", "/")
+    return project_path.replace("/", "-").replace(".", "-")
 
 
 def _extract_text_content(content: list[dict] | str | None, *, role: str) -> str:
@@ -249,10 +244,6 @@ def _parse_session_file(
 
     session_id = path.stem
 
-    # Derive project from directory name if not provided.
-    if project is None:
-        project = _slug_to_project(path.parent.name)
-
     started_at = messages[0].timestamp
     ended_at = messages[-1].timestamp
 
@@ -299,6 +290,17 @@ class ClaudeCollector(SessionCollector):
             if sid:
                 history_by_id[sid] = entry
 
+        # Build a slug-to-project reverse map from the authoritative history
+        # data.  The slug encoding (replace / and . with -) is lossy, so we
+        # cannot reliably reverse it; the history.jsonl project field is the
+        # source of truth.
+        slug_to_project: dict[str, str] = {}
+        for entry in history_entries:
+            project_path = entry.get("project")
+            if project_path:
+                slug = _project_to_slug(project_path)
+                slug_to_project[slug] = project_path
+
         if not self.projects_dir.is_dir():
             logger.info(
                 "Claude projects directory does not exist: %s",
@@ -335,7 +337,14 @@ class ClaudeCollector(SessionCollector):
                 if hist_dt is not None and hist_dt < since_aware:
                     continue
 
-            project = hist.get("project") or _slug_to_project(jsonl_path.parent.name)
+            # Resolve the project path: prefer history, fall back to the
+            # slug reverse map built from history data.
+            dir_slug = jsonl_path.parent.name
+            project = (
+                hist.get("project")
+                or slug_to_project.get(dir_slug)
+                or dir_slug
+            )
 
             session = _parse_session_file(jsonl_path, project=project)
             if session is not None:
